@@ -762,7 +762,7 @@ export default function App() {
         <aside className="relative z-10 hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-slate-800/90 lg:bg-slate-900/95 lg:text-slate-100 lg:backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 border-b border-slate-800/90 px-6">
             <img
-              src="/icon.svg"
+              src={`${import.meta.env.BASE_URL}icon.svg`}
               alt=""
               width={28}
               height={28}

@@ -6,14 +6,21 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1];
+  const base =
+    process.env.GITHUB_ACTIONS === 'true' && repoName && !repoName.endsWith('.github.io')
+      ? `/${repoName}/`
+      : '/';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
         manifest: {
-          id: '/',
+          id: base,
           name: 'Parcel Pro',
           short_name: 'Parcel Pro',
           description:
@@ -26,23 +33,23 @@ export default defineConfig(() => {
           orientation: 'any',
           prefer_related_applications: false,
           categories: ['business', 'finance', 'productivity'],
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -52,20 +59,20 @@ export default defineConfig(() => {
             {
               name: 'Add Booking',
               short_name: 'Booking',
-              url: '/?tab=bookings',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?tab=bookings`,
+              icons: [{ src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png' }],
             },
             {
               name: 'Add Parcel',
               short_name: 'Parcel',
-              url: '/?tab=parcels',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?tab=parcels`,
+              icons: [{ src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png' }],
             },
             {
               name: 'Monthly Reports',
               short_name: 'Reports',
-              url: '/?tab=reports',
-              icons: [{ src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' }],
+              url: `${base}?tab=reports`,
+              icons: [{ src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png' }],
             },
           ],
         },
