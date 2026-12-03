@@ -1,8 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Check, Copy, Lock, Pencil, Trash2 } from 'lucide-react';
+import { ArrowUpDown, Check, Copy, IdCard, Lock, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { DraftState, ParcelRecord, ParcelType, PaymentMethod } from '../types';
-import { formatCurrency, formatNiceDate } from '../utils/format';
+import { formatCnicInput, formatCurrency, formatNiceDate, getCnicDigits } from '../utils/format';
 import { DatePickerDropdown } from './DatePickerDropdown';
 import { SelectDropdown } from './SelectDropdown';
 
@@ -20,6 +20,7 @@ interface ParcelsViewProps {
     date: string;
     name: string;
     tracking: string;
+    cnic: string;
     type: ParcelType;
     amount: number;
     pay: PaymentMethod;
@@ -51,6 +52,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
   );
   const [name, setName] = useState(editingParcel ? editingParcel.name || '' : drafts.pName);
   const [tracking, setTracking] = useState(editingParcel ? editingParcel.tracking || '' : drafts.pTrack);
+  const [cnic, setCnic] = useState(editingParcel ? editingParcel.cnic || '' : drafts.pCnic);
   const [parcelType, setParcelType] = useState<ParcelType>(
     editingParcel ? editingParcel.type : drafts.pType || 'COD',
   );
@@ -75,6 +77,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
         setDate(editingParcel.date);
         setName(editingParcel.name || '');
         setTracking(editingParcel.tracking || '');
+        setCnic(editingParcel.cnic || '');
         setParcelType(editingParcel.type);
         setAmount(editingParcel.amount ? String(editingParcel.amount) : '');
         setPay(editingParcel.pay);
@@ -82,6 +85,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
         setDate(drafts.pDate && drafts.pDate <= today ? drafts.pDate : today);
         setName(drafts.pName);
         setTracking(drafts.pTrack);
+        setCnic(drafts.pCnic);
         setParcelType(drafts.pType || 'COD');
         setAmount(drafts.pAmt);
         setPay(drafts.pPay || defaultPay);
@@ -94,6 +98,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
     drafts.pDate,
     drafts.pName,
     drafts.pTrack,
+    drafts.pCnic,
     drafts.pType,
     drafts.pAmt,
     drafts.pPay,
@@ -104,12 +109,12 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
   useEffect(() => {
     if (today !== prevTodayRef.current) {
       prevTodayRef.current = today;
-      if (!editingParcel && !drafts.pName && !drafts.pTrack && !drafts.pAmt) {
+      if (!editingParcel && !drafts.pName && !drafts.pTrack && !drafts.pCnic && !drafts.pAmt) {
         setDate(today);
         onDraftChange({ pDate: today });
       }
     }
-  }, [today, editingParcel, drafts.pName, drafts.pTrack, drafts.pAmt, onDraftChange]);
+  }, [today, editingParcel, drafts.pName, drafts.pTrack, drafts.pCnic, drafts.pAmt, onDraftChange]);
 
   const handleDateChange = (nextDate: string) => {
     const resolved = nextDate > today ? today : nextDate;
@@ -140,8 +145,14 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
     e.preventDefault();
     const trimmedName = name.trim();
     const trimmedTrack = tracking.trim();
+    const cnicDigits = getCnicDigits(cnic);
     if (!trimmedName && !trimmedTrack) {
       onNotifyError('Enter receiver name or tracking number');
+      return;
+    }
+
+    if (cnicDigits.length > 0 && cnicDigits.length !== 13) {
+      onNotifyError('Enter a valid 13-digit CNIC (XXXXX-XXXXXXX-X)');
       return;
     }
 
@@ -158,6 +169,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
       date: date || today,
       name: trimmedName,
       tracking: trimmedTrack,
+      cnic: cnicDigits.length === 13 ? formatCnicInput(cnicDigits) : '',
       type: parcelType,
       amount: codAmt,
       pay,
@@ -165,6 +177,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
     if (ok) {
       setName('');
       setTracking('');
+      setCnic('');
       setAmount('');
       setDate(today);
       nameInputRef.current?.focus();
@@ -205,7 +218,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
   return (
     <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-2">
       {/* Form */}
-      <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 lg:h-[650px]">
+      <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 lg:h-[680px]">
         <div className="flex min-h-[72px] shrink-0 items-center justify-between border-b border-slate-200/80 px-4 py-4 sm:px-6 dark:border-slate-800/80">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">
@@ -271,6 +284,44 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
                     if (!editingParcel) onDraftChange({ pTrack: e.target.value });
                   }}
                   className="w-full rounded-lg border border-slate-200 bg-slate-50/90 px-3.5 py-2.5 font-mono text-base sm:text-sm text-slate-900 outline-none transition-colors focus:border-sky-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/90 dark:text-slate-100 dark:focus:bg-slate-900"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label htmlFor="parcel-cnic" className="block text-xs font-semibold text-slate-600 dark:text-slate-400">
+                  Receiver CNIC <span className="font-normal text-slate-400 dark:text-slate-500">(Optional)</span>
+                </label>
+                {cnic && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCnic('');
+                      if (!editingParcel) onDraftChange({ pCnic: '' });
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 transition-colors hover:text-slate-700 dark:hover:text-slate-200"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Clear
+                  </button>
+                )}
+              </div>
+              <div className="relative">
+                <IdCard className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  id="parcel-cnic"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={15}
+                  placeholder="XXXXX-XXXXXXX-X"
+                  value={cnic}
+                  onChange={(e) => {
+                    const formatted = formatCnicInput(e.target.value);
+                    setCnic(formatted);
+                    if (!editingParcel) onDraftChange({ pCnic: formatted });
+                  }}
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/90 py-2.5 pl-10 pr-3.5 font-mono text-base sm:text-sm text-slate-900 outline-none transition-colors focus:border-sky-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/90 dark:text-slate-100 dark:focus:bg-slate-900"
                 />
               </div>
             </div>
@@ -413,7 +464,7 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
       </section>
 
       {/* List */}
-      <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 lg:h-[650px]">
+      <section className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/90 dark:bg-slate-900/75 lg:h-[680px]">
         <div className="flex min-h-[72px] shrink-0 flex-wrap items-center justify-between gap-2.5 border-b border-slate-200/80 px-4 py-4 sm:px-6 dark:border-slate-800/80">
           <div className="min-w-0">
             <h2 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">
@@ -547,6 +598,14 @@ export const ParcelsView: React.FC<ParcelsViewProps> = ({
                             }`}
                           >
                             {item.pay}
+                          </span>
+                        </>
+                      )}
+                      {item.cnic && (
+                        <>
+                          <span className="text-slate-300 dark:text-slate-700">·</span>
+                          <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                            CNIC {item.cnic}
                           </span>
                         </>
                       )}

@@ -48,9 +48,14 @@ export const SearchView: React.FC<SearchViewProps> = ({
         if (filter === 'cash' && (p.type !== 'COD' || p.pay !== 'CASH')) return false;
         if (filter === 'online' && (p.type !== 'COD' || p.pay !== 'ONLINE')) return false;
         if (!q) return true;
+        const qDigits = q.replace(/-/g, '');
+        const cnicNormalized = (p.cnic || '').toLowerCase();
+        const cnicDigits = cnicNormalized.replace(/-/g, '');
         return (
           (p.name || '').toLowerCase().includes(q) ||
           (p.tracking || '').toLowerCase().includes(q) ||
+          cnicNormalized.includes(q) ||
+          (qDigits.length > 0 && cnicDigits.includes(qDigits)) ||
           String(p.amount).includes(q) ||
           p.date.includes(q)
         );
@@ -95,7 +100,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by name, tracking number, note, or YYYY-MM-DD..."
+              placeholder="Search by name, tracking ID, CNIC, note, or YYYY-MM-DD..."
               className="w-full rounded-lg border border-slate-200 bg-slate-50/90 py-2.5 pl-10 pr-10 text-base sm:text-sm text-slate-900 outline-none transition-colors focus:border-sky-500 focus:bg-white dark:border-slate-700 dark:bg-slate-950/90 dark:text-slate-100 dark:focus:bg-slate-900"
             />
             {query && (
@@ -237,6 +242,7 @@ export const SearchView: React.FC<SearchViewProps> = ({
                     </div>
                     <p className="mt-0.5 truncate font-mono text-xs text-slate-500 dark:text-slate-400">
                       {p.tracking || 'No tracking'}
+                      {p.cnic ? ` · CNIC ${p.cnic}` : ''}
                     </p>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">

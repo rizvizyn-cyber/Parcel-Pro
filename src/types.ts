@@ -15,6 +15,7 @@ export interface ParcelRecord {
   date: string; // YYYY-MM-DD
   name: string;
   tracking: string;
+  cnic?: string;
   type: ParcelType;
   amount: number;
   pay: PaymentMethod;
@@ -47,6 +48,7 @@ export interface DraftState {
   pDate: string;
   pName: string;
   pTrack: string;
+  pCnic: string;
   pType: ParcelType;
   pAmt: string;
   pPay: PaymentMethod | '';

@@ -67,6 +67,7 @@ const EMPTY_DRAFTS: DraftState = {
   pDate: '',
   pName: '',
   pTrack: '',
+  pCnic: '',
   pType: 'COD',
   pAmt: '',
   pPay: '',
@@ -115,6 +116,7 @@ function loadInitialDrafts(): DraftState {
       pDate: parsed.pDate || '',
       pName: parsed.pName || '',
       pTrack: parsed.pTrack || '',
+      pCnic: parsed.pCnic || '',
       pType: parsed.pType === 'NON' ? 'NON' : 'COD',
       pAmt: parsed.pAmt || '',
       pPay: parsed.pPay === 'CASH' || parsed.pPay === 'ONLINE' ? parsed.pPay : '',
@@ -313,7 +315,14 @@ export default function App() {
         if (!draftRaw) return;
         try {
           const parsed = JSON.parse(draftRaw) as Partial<DraftState>;
-          if (parsed.bAmt || parsed.bNote || parsed.pName || parsed.pTrack || parsed.pAmt) {
+          if (
+            parsed.bAmt ||
+            parsed.bNote ||
+            parsed.pName ||
+            parsed.pTrack ||
+            parsed.pCnic ||
+            parsed.pAmt
+          ) {
             setDrafts((prev) => ({ ...prev, ...parsed }));
             saveDurable(DRAFTS_STORAGE_KEY, draftRaw);
           }
@@ -543,6 +552,7 @@ export default function App() {
     date: string;
     name: string;
     tracking: string;
+    cnic: string;
     type: ParcelType;
     amount: number;
     pay: PaymentMethod;
@@ -572,7 +582,7 @@ export default function App() {
         ...payload,
       };
       updateDb((prev) => ({ ...prev, parcels: [...prev.parcels, next] }));
-      updateDrafts({ pDate: '', pName: '', pTrack: '', pType: 'COD', pAmt: '', pPay: '' });
+      updateDrafts({ pDate: '', pName: '', pTrack: '', pCnic: '', pType: 'COD', pAmt: '', pPay: '' });
       pushToast('Parcel saved!');
     }
     return true;

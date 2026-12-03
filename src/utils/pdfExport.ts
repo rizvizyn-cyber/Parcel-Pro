@@ -144,10 +144,11 @@ export function exportLedgerPdf({
     const sortedParcels = [...parcels].sort((a, b) => b.date.localeCompare(a.date));
     autoTable(doc, {
       startY: nextY + 8,
-      head: [['Date', 'Receiver', 'Tracking', 'Type', 'Payment', 'Amount']],
+      head: [['Date', 'Receiver', 'CNIC', 'Tracking', 'Type', 'Payment', 'Amount']],
       body: sortedParcels.map((p) => [
         p.date,
         p.name || 'No Name',
+        p.cnic || '-',
         p.tracking || '-',
         p.type === 'COD' ? 'COD' : 'Non-COD',
         p.type === 'COD' ? p.pay : 'PREPAID',
@@ -156,8 +157,8 @@ export function exportLedgerPdf({
       theme: 'striped',
       styles: {
         font: 'helvetica',
-        fontSize: 9,
-        cellPadding: 6,
+        fontSize: 8.5,
+        cellPadding: 5,
         textColor: [15, 23, 42],
       },
       headStyles: {
@@ -166,7 +167,7 @@ export function exportLedgerPdf({
         fontStyle: 'bold',
       },
       columnStyles: {
-        5: { halign: 'right', fontStyle: 'bold' },
+        6: { halign: 'right', fontStyle: 'bold' },
       },
       margin: { left: 40, right: 40 },
     });

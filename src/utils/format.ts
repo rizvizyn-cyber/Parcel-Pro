@@ -49,3 +49,15 @@ export function calculateTrend(current: number, previous: number): {
   }
   return { label: '0% vs last wk', direction: 'neutral' };
 }
+
+export function getCnicDigits(value: string): string {
+  return value.replace(/\D/g, '').slice(0, 13);
+}
+
+export function formatCnicInput(value: string): string {
+  const digits = getCnicDigits(value);
+  if (digits.length <= 5) return digits;
+  if (digits.length <= 12) return `${digits.slice(0, 5)}-${digits.slice(5)}`;
+  return `${digits.slice(0, 5)}-${digits.slice(5, 12)}-${digits.slice(12)}`;
+}
+

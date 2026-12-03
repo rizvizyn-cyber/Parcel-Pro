@@ -444,6 +444,7 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
                         <p className="mt-0.5 truncate font-mono text-xs text-slate-500 dark:text-slate-400">
                           Parcel · {p.type === 'COD' ? formatCurrency(p.amount) : 'Non-COD'}
                           {p.tracking ? ` · ${p.tracking}` : ''}
+                          {p.cnic ? ` · ${p.cnic}` : ''}
                         </p>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
